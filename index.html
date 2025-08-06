@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speech to Text Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        #result {
+            height: 150px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 20px 0;
+            overflow-y: auto;
+        }
+
+        .mic-button {
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .mic-button:hover {
+            background-color: #cc0000;
+        }
+
+        .mic-button.listening {
+            background-color: #00c851;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .status {
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Speech to Text Converter</h1>
+        <button class="mic-button" id="startBtn">
+            🎤 Start Recording
+        </button>
+        <div id="result" placeholder="Speech recognition results will appear here..."></div>
+        <div class="status" id="status">Click the microphone button to start</div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const resultDiv = document.getElementById('result');
+        const statusDiv = document.getElementById('status');
+        
+        // Check browser support
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                startBtn.classList.add('listening');
+                statusDiv.textContent = "Listening...";
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                resultDiv.textContent = transcript;
+                statusDiv.textContent = "Speech recognized!";
+            };
+
+            recognition.onerror = (event) => {
+                statusDiv.textContent = "Error occurred: " + event.error;
+                startBtn.classList.remove('listening');
+            };
+
+            recognition.onend = () => {
+                startBtn.classList.remove('listening');
+                statusDiv.textContent = "Click the microphone to start again";
+            };
+
+            startBtn.addEventListener('click', () => {
+                if (startBtn.classList.contains('listening')) {
+                    recognition.stop();
+                } else {
+                    recognition.start();
+                }
+            });
+        } else {
+            startBtn.disabled = true;
+            statusDiv.textContent = "Speech recognition not supported in this browser";
+        }
+    </script>
+</body>
+</html>
